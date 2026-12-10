@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <title>PPI CST 25 Years | Photo Frame</title>
+
+  <!-- Facebook / Messenger Share Preview (Open Graph) -->
+  <meta property="og:title" content="CST 25 Years Reunion | Patuakhali Polytechnic Institute" />
+  <meta property="og:description" content="I am here, will you come? Create and share your own Reunion DP Frame!" />
+  <meta property="og:image" content="og-banner.jpg" />
+  <meta property="og:type" content="website" />
+
+  <link rel="preload" as="image" href="frames/PHOTO-FREAM.png?v=3" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --gold: #f59e0b;
+      --gold-light: #fde68a;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Hind Siliguri', 'Poppins', sans-serif;
+      background: radial-gradient(circle at top, #1e293b 0%, var(--bg) 70%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 14px 40px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 20px;
+      max-width: 500px;
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(245, 158, 11, 0.15);
+      color: var(--gold-light);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      padding: 4px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      font-size: 1.55rem;
+      line-height: 1.25;
+      margin-bottom: 4px;
+    }
+
+    .subtitle {
+      color: var(--gold);
+      font-size: 1.05rem;
+      font-weight: 600;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      width: 100%;
+      max-width: 460px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+    }
+
+    /* Canvas Preview Area */
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      background: #0b1120;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      touch-action: none; /* Mobile-e drag korle page scroll atkate */
+      cursor: grab;
+    }
+
+    .canvas-wrap:active {
+      cursor: grabbing;
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .empty-hint {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      text-align: center;
+      padding: 20px;
+      color: var(--muted);
+      font-size: 0.95rem;
+      transition: opacity 0.2s;
+    }
+
+    .empty-hint.hidden {
+      opacity: 0;
+    }
+
+    /* Frame Loading Shimmer Overlay */
+    .frame-loader {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      background: linear-gradient(110deg, #0f172a 25%, #1e293b 50%, #0f172a 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.4s infinite linear;
+      color: var(--muted);
+      font-size: 0.9rem;
+      font-weight: 600;
+      z-index: 2;
+      pointer-events: none;
+      transition: opacity 0.25s ease, visibility 0.25s ease;
+    }
+    .frame-loader.hidden {
+      opacity: 0;
+      visibility: hidden;
+    }
+    .frame-spinner {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 3px solid rgba(245, 158, 11, 0.22);
+      border-top-color: var(--gold);
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes shimmer {
+      from { background-position: 200% 0; }
+      to { background-position: -200% 0; }
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Download Preview Modal */
+    .download-modal {
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0, 0, 0, 0.85);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 20px;
+    }
+    .download-modal.active {
+      display: flex;
+    }
+    .download-modal-content {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+      max-width: 90%;
+      max-height: 90vh;
+      overflow: auto;
+      position: relative;
+    }
+    .close-modal {
+      position: absolute;
+      top: 12px;
+      right: 16px;
+      font-size: 28px;
+      cursor: pointer;
+      color: var(--muted);
+      line-height: 1;
+    }
+    .close-modal:hover {
+      color: var(--text);
+    }
+    .download-modal canvas {
+      max-width: 100%;
+      max-height: 60vh;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #0b1120;
+      display: block;
+      margin: 0 auto;
+    }
+    .download-modal h3 {
+      margin: 0 0 8px;
+      color: var(--text);
+    }
+    .download-modal p {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 16px;
+    }
+    .download-modal .modal-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin-top: 16px;
+    }
+    .download-modal .modal-actions .btn {
+      flex: none;
+    }
+
+    /* Controls */
+    .controls {
+      margin-top: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .upload-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn {
+      flex: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.98rem;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.12s, opacity 0.15s, background 0.15s;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-upload {
+      background: #334155;
+      color: var(--text);
+      border: 1px solid #475569;
+    }
+
+    .btn-upload:hover {
+      background: #3f4e63;
+    }
+
+    .btn-reset {
+      flex: 0 0 auto;
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 12px 14px;
+    }
+
+    .btn-reset:hover {
+      color: var(--text);
+      border-color: #64748b;
+    }
+
+    .btn-download {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #0f172a;
+      font-size: 1.05rem;
+      padding: 14px;
+      width: 100%;
+    }
+
+    .btn-download:hover {
+      opacity: 0.93;
+    }
+
+    .btn-download:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-copy {
+      background: rgba(248, 250, 252, 0.06);
+      color: var(--gold-light);
+      border: 1px dashed rgba(245, 158, 11, 0.4);
+      font-size: 0.9rem;
+      padding: 10px;
+      width: 100%;
+    }
+
+    .slider-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .slider-group input[type="range"] {
+      flex: 1;
+      accent-color: var(--gold);
+      cursor: pointer;
+    }
+
+    /* Frame Selector */
+    .section-label {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .frame-list {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border) transparent;
+    }
+
+    .frame-item {
+      flex: 0 0 76px;
+      height: 76px;
+      border-radius: 10px;
+      border: 2px solid var(--border);
+      background: #0b1120;
+      overflow: hidden;
+      cursor: pointer;
+      padding: 3px;
+      transition: border-color 0.15s, transform 0.15s;
+    }
+
+    .frame-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 6px;
+      display: block;
+    }
+
+    .frame-item.active {
+      border-color: var(--gold);
+      transform: translateY(-2px);
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.25);
+    }
+
+    .tip {
+      margin-top: 14px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.5;
+    }
+
+    footer {
+      margin-top: 22px;
+      text-align: center;
+      font-size: 0.8rem;
+      color: #64748b;
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+
+    /* Batch & Session Dropdowns */
+    .batch-session-group {
+      display: flex;
+      gap: 10px;
+      margin-top: 4px;
+    }
+    .batch-session-group select {
+      flex: 1;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #0b1120;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.95rem;
+      outline: none;
+      cursor: pointer;
+      transition: border-color 0.2s;
+    }
+    .batch-session-group select:focus {
+      border-color: var(--gold);
+    }
+    .batch-session-group select:invalid {
+      color: var(--muted);
+    }
+    .batch-session-group select option {
+      background: #0b1120;
+      color: var(--text);
+    }
+
+    /* Mobile adjustments */
+    @media (max-width: 480px) {
+      .upload-row {
+        flex-direction: column;
+        gap: 8px;
+      }
+      .btn-upload, .btn-reset {
+        width: 100%;
+        flex: none;
+      }
+      .card {
+        max-width: 100%;
+        padding: 14px;
+      }
+      h1 {
+        font-size: 1.35rem;
+      }
+      .batch-session-group {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="badge">25 Years Reunion</div>
+    <h1>PPI CST Department Reunion</h1>
+    <p class="subtitle">I am here, will you come?</p>
+  </header>
+
+  <main class="card">
+    <div class="canvas-wrap" id="canvasWrap">
+      <canvas id="editorCanvas" width="512" height="512"></canvas>
+      <div class="frame-loader" id="frameLoader">
+        <div class="frame-spinner"></div>
+        <span>Loading reunion frame...</span>
+      </div>
+      <div class="empty-hint hidden" id="emptyHint">
+        <span>Upload your photo from below</span>
+        <small style="margin-top:4px; opacity:0.8;">You can drag with finger or mouse to position</small>
+      </div>
+    </div>
+
+    <!-- Download Preview Modal -->
+    <div class="download-modal" id="downloadModal">
+      <div class="download-modal-content">
+        <span class="close-modal" id="closeDownloadModal">&times;</span>
+        <h3>Download Preview</h3>
+        <p>Review your frame before downloading</p>
+        <canvas id="modalPreviewCanvas" width="512" height="512"></canvas>
+        <div class="modal-actions">
+          <button id="confirmDownloadBtn" class="btn btn-download">⬇ Download HD</button>
+          <button id="cancelDownloadBtn" class="btn btn-reset">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <!-- Upload & Reset -->
+      <div class="upload-row">
+        <label class="btn btn-upload" for="photoInput">
+          📷 Upload Photo
+        </label>
+        <input type="file" id="photoInput" accept="image/*" />
+        <button class="btn btn-reset" id="resetBtn" title="Reset Position">↺</button>
+      </div>
+
+      <!-- Zoom Control -->
+      <div class="slider-group">
+        <span>Zoom</span>
+        <input type="range" id="zoomSlider" min="0.5" max="3" step="0.01" value="1" disabled />
+        <span id="zoomValue">100%</span>
+      </div>
+
+      <!-- Frame Picker -->
+      <div>
+        <div class="section-label">
+          <span>Select Frame</span>
+          <span id="frameName">Frame 1</span>
+        </div>
+        <div class="frame-list" id="frameList"></div>
+      </div>
+
+      <!-- Batch & Session Dropdowns -->
+      <div class="batch-session-group">
+        <select id="batchInput" aria-label="Select Batch" autocomplete="off" required>
+          <option value="" selected>Select Batch</option>
+        </select>
+        <select id="sessionInput" aria-label="Select Session" autocomplete="off" required>
+          <option value="" selected>Select Session</option>
+        </select>
+      </div>
+
+      <!-- Download & Copy Caption -->
+      <button class="btn btn-download" id="downloadBtn" disabled>
+        ⬇ Download HD Frame
+      </button>
+
+      <button class="btn btn-copy" id="copyCaptionBtn">
+        📋 Copy Facebook Caption
+      </button>
+    </div>
+
+    <p class="tip">
+      🔒 Your photo is not uploaded to any server — everything is processed on your phone.<br />
+      (If not downloading from Messenger/Facebook, tap <b>⋮</b> above and select <b>Open in Browser</b>)
+    </p>
+  </main>
+
+  <footer>
+    Patuakhali Polytechnic Institute • CST 25 Years Reunion
+  </footer>
+
+  <script>
+    // =========================================================
+    // 1. ADD / EDIT YOUR FRAME NAMES HERE
+    // =========================================================
+    const FRAMES = [
+      {
+        name: "Photo Frame",
+        src: "frames/PHOTO-FREAM.png?v=3",
+        // Normalized (0..1) layout matching the frame's transparent circle & Batch/Session pill
+        circle: { cx: 0.593, cy: 0.432, r: 0.278 },
+        batchPos: { x: 0.723, y: 0.780, maxWidth: 0.059, align: "left" },
+        sessionPos: { x: 0.896, y: 0.780, maxWidth: 0.076, align: "left" }
+      }
+      // To add more frames, add with comma like the line above:
+      // ,{ name: "Frame 2", src: "frames/frame2.png" }
+      // ,{ name: "Frame 3", src: "frames/frame3.png" }
+    ];
+
+    const DEFAULT_CAPTION = `🎓 স্মৃতির টানে, শেকড়ের সন্ধানে — আবারও একসাথে! ❤️
+
+সময় বদলেছে, ব্যাচ বদলেছে, কিন্তু প্রিয় ক্যাম্পাসের প্রতি ভালোবাসা আর স্মৃতিগুলো আজও একই রয়ে গেছে।
+
+আবারও ফিরে চলি সেই চেনা আঙিনায়, দেখা হোক পুরোনো বন্ধু আর নতুন-পুরোনো সব প্রিয় মুখের সাথে। স্মৃতির পাতায় যোগ হোক আরও কিছু সুন্দর মুহূর্ত। ❤️
+
+পাটুয়াখালী পলিটেকনিক ইনস্টিটিউট | CST Department
+🎉 Grand Reunion & Get Together 2027
+
+📅 9 January 2027
+📍 Patuakhali Govt. Polytechnic Institute
+
+আমি থাকছি, আপনি?
+
+✨ Reconnect • Relive • Reunite
+
+ব্যাচ আলাদা, পরিচয় একটাই — আমরা PPian! ❤️
+
+🖼️ ফ্রেম বানাতে ভিজিট করুন: https://mahamudul.me/cst-reunion/
+
+#PPICSTReunion2027 #PPIFamily #OnceAPPIanAlwaysAPPIan #SilverJubilee #CSTAlumni`;
+
+    // =========================================================
+    // 2. CANVAS & EDITOR LOGIC (No need to change)
+    // =========================================================
+    const canvas = document.getElementById("editorCanvas");
+    const ctx = canvas.getContext("2d");
+    const canvasWrap = document.getElementById("canvasWrap");
+    const emptyHint = document.getElementById("emptyHint");
+    const frameLoader = document.getElementById("frameLoader");
+    const photoInput = document.getElementById("photoInput");
+    const zoomSlider = document.getElementById("zoomSlider");
+    const zoomValue = document.getElementById("zoomValue");
+    const resetBtn = document.getElementById("resetBtn");
+    const downloadBtn = document.getElementById("downloadBtn");
+    const copyCaptionBtn = document.getElementById("copyCaptionBtn");
+    const frameListEl = document.getElementById("frameList");
+    const frameNameEl = document.getElementById("frameName");
+    const batchInput = document.getElementById("batchInput");
+    const sessionInput = document.getElementById("sessionInput");
+
+    const BASE_SIZE = 512;
+    const DEFAULT_CIRCLE = { cx: 0.5, cy: 0.5, r: 0.5 };
+    const DEFAULT_BATCH_POS = { x: 0.5, y: 0.88, maxWidth: 0.4 };
+    const DEFAULT_SESSION_POS = { x: 0.5, y: 0.94, maxWidth: 0.4 };
+
+    let userImg = null;
+    let frameImg = new Image();
+    let frameLoaded = false;
+    let frameError = false;
+    let currentFrame = FRAMES[0];
+    let batchText = "";
+    let sessionText = "";
+
+    // Photo transform state (measured in BASE_SIZE = 512px coordinate space)
+    let scale = 1;
+    let baseScale = 1;
+    let offsetX = 0;
+    let offsetY = 0;
+
+    // Drag state (Pointer Events = Mouse + Mobile Touch)
+    let isDragging = false;
+    let startX = 0;
+    let startY = 0;
+    let lastDrawTime = 0;
+
+    function getFrameLayout() {
+      return {
+        circle: currentFrame?.circle || DEFAULT_CIRCLE,
+        batchPos: currentFrame?.batchPos || DEFAULT_BATCH_POS,
+        sessionPos: currentFrame?.sessionPos || DEFAULT_SESSION_POS
+      };
+    }
+
+    function computeBaseScale(img) {
+      const { circle } = getFrameLayout();
+      const targetDiameter = circle.r * 2 * BASE_SIZE;
+      return Math.max(targetDiameter / img.width, targetDiameter / img.height);
+    }
+
+    // Shared renderer used for live canvas, preview modal, and HD 1080x1080 export
+    function renderComposite(targetCtx, size, includeHint = false) {
+      const ratio = size / BASE_SIZE;
+      const { circle, batchPos, sessionPos } = getFrameLayout();
+
+      targetCtx.clearRect(0, 0, size, size);
+      targetCtx.fillStyle = "#0b1120";
+      targetCtx.fillRect(0, 0, size, size);
+
+      // Draw User Photo centered inside the frame's cutout circle
+      if (userImg) {
+        const finalScale = baseScale * scale * ratio;
+        const drawW = userImg.width * finalScale;
+        const drawH = userImg.height * finalScale;
+        const x = circle.cx * size - drawW / 2 + offsetX * ratio;
+        const y = circle.cy * size - drawH / 2 + offsetY * ratio;
+        targetCtx.drawImage(userImg, x, y, drawW, drawH);
+      }
+
+      // Draw Selected PNG Frame on top
+      if (frameLoaded) {
+        targetCtx.drawImage(frameImg, 0, 0, size, size);
+      } else if (frameError) {
+        targetCtx.fillStyle = "#ff4d4d";
+        targetCtx.font = `bold ${Math.round(18 * ratio)}px 'Hind Siliguri', sans-serif`;
+        targetCtx.textAlign = "center";
+        targetCtx.textBaseline = "middle";
+        targetCtx.fillText("Frame could not be loaded!", size / 2, size / 2);
+        targetCtx.fillStyle = "#ffffff";
+        targetCtx.font = `${Math.round(14 * ratio)}px 'Hind Siliguri', sans-serif`;
+        targetCtx.fillText(currentFrame.src, size / 2, size / 2 + 28 * ratio);
+      }
+
+      // Placeholder hint when no photo uploaded (drawn inside the dark transparent circle)
+      if (includeHint && frameLoaded && !userImg && !frameError) {
+        const hx = circle.cx * size;
+        const hy = circle.cy * size;
+        targetCtx.fillStyle = "#e2e8f0";
+        targetCtx.font = `bold ${Math.round(18 * ratio)}px 'Hind Siliguri', sans-serif`;
+        targetCtx.textAlign = "center";
+        targetCtx.textBaseline = "middle";
+        targetCtx.fillText("Upload your photo", hx, hy - 10 * ratio);
+        targetCtx.font = `${Math.round(13 * ratio)}px 'Hind Siliguri', sans-serif`;
+        targetCtx.fillStyle = "#94a3b8";
+        targetCtx.fillText("Photo will appear here", hx, hy + 16 * ratio);
+      }
+
+      // Draw Batch & Session text aligned to the frame's Batch/Session pill
+      if (batchText || sessionText) {
+        const fontSize = Math.round(size * 0.025);
+        targetCtx.save();
+        targetCtx.fillStyle = "#ffffff";
+        targetCtx.font = `700 ${fontSize}px 'Poppins', 'Hind Siliguri', sans-serif`;
+        targetCtx.textBaseline = "alphabetic";
+        targetCtx.shadowColor = "rgba(0, 0, 0, 0.45)";
+        targetCtx.shadowBlur = 2 * ratio;
+        targetCtx.shadowOffsetX = 0;
+        targetCtx.shadowOffsetY = 1 * ratio;
+
+        if (batchText) {
+          targetCtx.textAlign = batchPos.align || "center";
+          targetCtx.fillText(
+            batchText,
+            batchPos.x * size,
+            batchPos.y * size,
+            batchPos.maxWidth * size
+          );
+        }
+        if (sessionText) {
+          targetCtx.textAlign = sessionPos.align || "center";
+          targetCtx.fillText(
+            sessionText,
+            sessionPos.x * size,
+            sessionPos.y * size,
+            sessionPos.maxWidth * size
+          );
+        }
+        targetCtx.restore();
+      }
+    }
+
+    function draw() {
+      renderComposite(ctx, canvas.width, true);
+    }
+
+    function selectFrame(index) {
+      const selected = FRAMES[index];
+      currentFrame = selected;
+      frameNameEl.textContent = selected.name;
+
+      document.querySelectorAll(".frame-item").forEach((el, i) => {
+        el.classList.toggle("active", i === index);
+      });
+
+      if (userImg) {
+        baseScale = computeBaseScale(userImg);
+      }
+
+      frameLoaded = false;
+      frameError = false;
+      frameLoader.classList.remove("hidden");
+      frameImg = new Image();
+      frameImg.decoding = "async";
+      frameImg.onload = () => {
+        frameLoaded = true;
+        frameLoader.classList.add("hidden");
+        draw();
+      };
+      frameImg.onerror = () => {
+        frameLoaded = false;
+        frameError = true;
+        frameLoader.classList.add("hidden");
+        draw();
+      };
+      frameImg.src = selected.src;
+      if (frameImg.complete && frameImg.naturalWidth > 0) {
+        frameLoaded = true;
+        frameLoader.classList.add("hidden");
+        draw();
+      }
+    }
+
+    // Build Frame Thumbnails
+    FRAMES.forEach((frame, index) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "frame-item";
+      btn.title = frame.name;
+      btn.innerHTML = `<img src="${frame.src}" alt="${frame.name}" />`;
+      btn.addEventListener("click", () => selectFrame(index));
+      frameListEl.appendChild(btn);
+    });
+
+    // Initial draw so placeholder shows immediately
+    draw();
+
+    // Load first frame by default
+    if (FRAMES.length > 0) selectFrame(0);
+
+    // Populate Batch (01..30) and Session (2000-01..2029-30) dropdowns
+    for (let i = 1; i <= 30; i++) {
+      const val = String(i).padStart(2, "0");
+      const opt = document.createElement("option");
+      opt.value = val;
+      opt.textContent = `Batch ${val}`;
+      batchInput.appendChild(opt);
+    }
+
+    for (let y = 2000; y <= 2029; y++) {
+      const next = String((y + 1) % 100).padStart(2, "0");
+      const val = `${y}-${next}`;
+      const opt = document.createElement("option");
+      opt.value = val;
+      opt.textContent = `Session ${val}`;
+      sessionInput.appendChild(opt);
+    }
+
+    // Ensure placeholders stay selected by default across iOS Safari & soft reloads
+    batchInput.value = "";
+    sessionInput.value = "";
+    batchText = "";
+    sessionText = "";
+
+    function updateDownloadState() {
+      downloadBtn.disabled = !(userImg && batchText && sessionText);
+    }
+
+    batchInput.addEventListener("change", () => {
+      batchText = batchInput.value.trim();
+      draw();
+      updateDownloadState();
+    });
+
+    sessionInput.addEventListener("change", () => {
+      sessionText = sessionInput.value.trim();
+      draw();
+      updateDownloadState();
+    });
+
+    // Handle Photo Upload
+    photoInput.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      // Same filename does not trigger change event again,
+      // so reset input value to allow re-selecting the same file.
+      photoInput.value = "";
+
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        const img = new Image();
+        img.onload = () => {
+          userImg = img;
+          // Auto-fit photo to cover the frame's circular cutout
+          baseScale = computeBaseScale(img);
+          resetTransform();
+          emptyHint.classList.add("hidden");
+          zoomSlider.disabled = false;
+          updateDownloadState();
+          draw();
+        };
+        img.src = event.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function resetTransform() {
+      scale = 1;
+      offsetX = 0;
+      offsetY = 0;
+      zoomSlider.value = 1;
+      zoomValue.textContent = "100%";
+      draw();
+    }
+
+    resetBtn.addEventListener("click", () => {
+      if (userImg) resetTransform();
+    });
+
+    zoomSlider.addEventListener("input", () => {
+      scale = parseFloat(zoomSlider.value);
+      zoomValue.textContent = Math.round(scale * 100) + "%";
+      draw();
+    });
+
+    // Drag to Reposition (Touch + Mouse)
+    canvasWrap.addEventListener("pointerdown", (e) => {
+      if (!userImg) return;
+      isDragging = true;
+      startX = e.clientX;
+      startY = e.clientY;
+      canvasWrap.setPointerCapture(e.pointerId);
+    });
+
+    canvasWrap.addEventListener("pointermove", (e) => {
+      if (!isDragging || !userImg) return;
+      const now = performance.now();
+      // Throttle redraw to ~60 fps for smoother dragging
+      if (now - lastDrawTime < 16) return;
+      lastDrawTime = now;
+
+      const rect = canvas.getBoundingClientRect();
+      const ratio = canvas.width / rect.width;
+
+      offsetX += (e.clientX - startX) * ratio;
+      offsetY += (e.clientY - startY) * ratio;
+
+      startX = e.clientX;
+      startY = e.clientY;
+      draw();
+    });
+
+    function endDrag(e) {
+      if (!isDragging) return;
+      isDragging = false;
+      try { canvasWrap.releasePointerCapture(e.pointerId); } catch {}
+    }
+
+    canvasWrap.addEventListener("pointerup", endDrag);
+    canvasWrap.addEventListener("pointercancel", endDrag);
+
+    // Download Preview Modal elements
+    const downloadModal = document.getElementById("downloadModal");
+    const modalPreviewCanvas = document.getElementById("modalPreviewCanvas");
+    const modalPreviewCtx = modalPreviewCanvas.getContext("2d");
+    const confirmDownloadBtn = document.getElementById("confirmDownloadBtn");
+    const cancelDownloadBtn = document.getElementById("cancelDownloadBtn");
+    const closeDownloadModal = document.getElementById("closeDownloadModal");
+
+    function closeModal() {
+      downloadModal.classList.remove("active");
+    }
+
+    closeDownloadModal.addEventListener("click", closeModal);
+    cancelDownloadBtn.addEventListener("click", closeModal);
+
+    downloadModal.addEventListener("click", (e) => {
+      if (e.target === downloadModal) closeModal();
+    });
+
+    // Download button opens preview modal
+    downloadBtn.addEventListener("click", () => {
+      if (!userImg || !batchText || !sessionText) return;
+
+      // Draw preview to modal canvas (512x512)
+      renderComposite(modalPreviewCtx, modalPreviewCanvas.width, false);
+      downloadModal.classList.add("active");
+    });
+
+    // Confirm download - renders HD 1080x1080
+    confirmDownloadBtn.addEventListener("click", () => {
+      closeModal();
+
+      const hdCanvas = document.createElement("canvas");
+      hdCanvas.width = 1080;
+      hdCanvas.height = 1080;
+      const hdCtx = hdCanvas.getContext("2d");
+
+      renderComposite(hdCtx, hdCanvas.width, false);
+
+      hdCanvas.toBlob((blob) => {
+        if (!blob) return;
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.download = "PPI-CST-25-Reunion-Frame.png";
+        link.href = url;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }, "image/png");
+    });
+
+    // Copy Facebook Caption
+    copyCaptionBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(DEFAULT_CAPTION);
+        copyCaptionBtn.textContent = "✅ Caption copied!";
+        setTimeout(() => {
+          copyCaptionBtn.textContent = "📋 Copy Facebook Caption";
+        }, 2000);
+      } catch {
+        alert(DEFAULT_CAPTION);
+      }
+    });
+  </script>
+</body>
+</html>
