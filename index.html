@@ -14,10 +14,10 @@
   <meta property="og:image" content="og-banner.jpg" />
   <meta property="og:type" content="website" />
 
-  <link rel="preload" as="image" href="frames/PHOTO-FREAM.png?v=3" />
+  <link rel="preload" as="image" type="image/webp" href="frames/PHOTO-FREAM.webp?v=4" fetchpriority="high" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet" />
 
   <style>
     :root {
@@ -1073,7 +1073,8 @@
     const FRAMES = [
       {
         name: "Photo Frame",
-        src: "frames/PHOTO-FREAM.png?v=3",
+        src: "frames/PHOTO-FREAM.webp?v=4",
+        fallback: "frames/PHOTO-FREAM.png?v=3", // used only by browsers without WebP support
         // Normalized (0..1) layout matching the frame's transparent circle & Batch/Session pill
         circle: { cx: 0.593, cy: 0.432, r: 0.278 },
         batchPos: { x: 0.723, y: 0.780, maxWidth: 0.059, align: "left" },
@@ -1181,7 +1182,7 @@
         targetCtx.drawImage(userImg, x, y, drawW, drawH);
       }
 
-      // Draw Selected PNG Frame on top
+      // Draw the selected frame overlay on top
       if (frameLoaded) {
         targetCtx.drawImage(frameImg, 0, 0, size, size);
       } else if (frameError) {
@@ -1270,7 +1271,14 @@
         frameLoader.classList.add("hidden");
         draw();
       };
+      let triedFallback = false;
       frameImg.onerror = () => {
+        // Older browsers that cannot decode WebP: fall back to the original PNG
+        if (!triedFallback && selected.fallback) {
+          triedFallback = true;
+          frameImg.src = selected.fallback;
+          return;
+        }
         frameLoaded = false;
         frameError = true;
         frameLoader.classList.add("hidden");
@@ -1450,13 +1458,13 @@
         if (!blob) return;
         const url = URL.createObjectURL(blob);
         const link = document.createElement("a");
-        link.download = "PPI-CST-25-Reunion-Frame.png";
+        link.download = "PPI-CST-25-Reunion-Frame.jpg";
         link.href = url;
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
         setTimeout(() => URL.revokeObjectURL(url), 1000);
-      }, "image/png");
+      }, "image/jpeg", 0.92);
     });
 
     // Copy Facebook Caption
